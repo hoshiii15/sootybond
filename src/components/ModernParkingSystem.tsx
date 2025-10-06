@@ -66,12 +66,14 @@ const ModernParkingSystem = () => {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center space-x-3">
-              <div className="p-2 bg-white/50 backdrop-blur-sm rounded-xl shadow-lg shadow-black/20 flex items-center justify-center border border-white/20">
-                <img src="/logo.png" alt="Your Proud logo" className="w-8 h-8 sm:w-10 sm:h-10 object-contain" />
+              <div className="p-0.5 bg-gradient-to-r from-[#1e40af] to-[#059669] rounded-xl shadow-lg shadow-blue-500/20">
+                <div className="p-2 bg-slate-800/90 backdrop-blur-sm rounded-lg flex items-center justify-center">
+                  <img src="/logo.png" alt="Your Proud logo" className="w-8 h-8 sm:w-10 sm:h-10 object-contain" />
+                </div>
               </div>
               <div>
                 <h1 className="text-lg sm:text-xl lg:text-2xl font-bold bg-gradient-to-r from-[#0284C7] to-[#2DD4BF] bg-clip-text text-transparent">
-                  Your Proud
+                  SootyBond
                 </h1>
                 <p className="text-xs text-gray-400 hidden sm:block">Parking Management & Real-time Monitoring</p>
               </div>
