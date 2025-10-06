@@ -1,8 +1,20 @@
 import React from 'react';
+import { useIntersectionObserver } from '../hooks/useIntersectionObserver';
 
 const AboutSection: React.FC = () => {
+  const { elementRef: sectionRef, isIntersecting } = useIntersectionObserver({
+    threshold: 0.2,
+    triggerOnce: true,
+  });
+
   return (
-    <section id="about" className="relative py-16 lg:py-24">
+    <section 
+      id="about" 
+      ref={sectionRef}
+      className={`relative py-16 lg:py-24 transition-all duration-700 ${
+        isIntersecting ? 'animate-fade-in-up' : 'opacity-0'
+      }`}
+    >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-16">

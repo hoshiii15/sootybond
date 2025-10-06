@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Car, Clock, TrendingUp, Activity } from 'lucide-react';
 import useParkingData from '../hooks/useParkingData';
+import { scrollToSectionWithOffset } from '../utils/scrollUtils';
+import { useIntersectionObserver } from '../hooks/useIntersectionObserver';
 import HomeSection from './HomeSection';
 import AboutSection from './AboutSection';
 import ContactSection from './ContactSection';
@@ -8,6 +10,12 @@ import ContactSection from './ContactSection';
 const ModernParkingSystem = () => {
   const { parkingData, loading } = useParkingData();
   const [scrolled, setScrolled] = useState<boolean>(false);
+  const [activeSection, setActiveSection] = useState<string>('home');
+  const { elementRef: dashboardRef, isIntersecting } = useIntersectionObserver({
+    threshold: 0.2,
+    triggerOnce: true,
+  });
+  
   const availableSlots = parkingData?.available ?? 0;
   const occupiedSlots = parkingData?.occupied ?? 0;
   const totalSlots = parkingData?.slots?.length ?? (availableSlots + occupiedSlots);
@@ -16,11 +24,32 @@ const ModernParkingSystem = () => {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 10);
+      
+      // Track active section
+      const sections = ['home', 'dashboard', 'about', 'contact'];
+      const currentSection = sections.find(section => {
+        const element = document.getElementById(section);
+        if (element) {
+          const rect = element.getBoundingClientRect();
+          return rect.top <= 100 && rect.bottom >= 100;
+        }
+        return false;
+      });
+      
+      if (currentSection) {
+        setActiveSection(currentSection);
+      }
     };
+    
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // Handle navigation click with smooth scroll
+  const handleNavClick = (sectionId: string) => {
+    scrollToSectionWithOffset(sectionId, 80);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1F2937] via-[#111827] to-[#1F2937]">
@@ -48,10 +77,27 @@ const ModernParkingSystem = () => {
               </div>
             </div>
             <nav className="flex space-x-4 sm:space-x-6">
-              <a href="#home" className="text-sm sm:text-base text-gray-300 hover:text-white transition-colors duration-200 font-medium">Home</a>
-              <a href="#dashboard" className="text-sm sm:text-base text-gray-300 hover:text-white transition-colors duration-200 font-medium">Dashboard</a>
-              <a href="#about" className="text-sm sm:text-base text-gray-300 hover:text-white transition-colors duration-200 font-medium">About</a>
-              <a href="#contact" className="text-sm sm:text-base text-gray-300 hover:text-white transition-colors duration-200 font-medium">Contact</a>
+              {[
+                { id: 'home', label: 'Home' },
+                { id: 'dashboard', label: 'Dashboard' },
+                { id: 'about', label: 'About' },
+                { id: 'contact', label: 'Contact' }
+              ].map(({ id, label }) => (
+                <button 
+                  key={id}
+                  onClick={() => handleNavClick(id)} 
+                  className={`relative text-sm sm:text-base font-medium transition-all duration-300 focus:outline-none ${
+                    activeSection === id 
+                      ? 'text-white scale-105' 
+                      : 'text-gray-300 hover:text-white'
+                  }`}
+                >
+                  {label}
+                  {activeSection === id && (
+                    <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-[#0284C7] to-[#2DD4BF] rounded-full animate-fade-in-scale" />
+                  )}
+                </button>
+              ))}
             </nav>
           </div>
         </div>
@@ -62,7 +108,13 @@ const ModernParkingSystem = () => {
         <HomeSection />
         
         {/* Dashboard Section */}
-        <section id="dashboard" className="py-8 sm:py-12">
+        <section 
+          id="dashboard" 
+          ref={dashboardRef}
+          className={`py-8 sm:py-12 transition-all duration-700 ${
+            isIntersecting ? 'animate-fade-in-up' : 'opacity-0'
+          }`}
+        >
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4">
               Dashboard
@@ -74,7 +126,9 @@ const ModernParkingSystem = () => {
           {/* Stats Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
           {/* Available Slots Card */}
-          <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#2DD4BF]/15 to-[#2DD4BF]/5 backdrop-blur-sm border border-[#2DD4BF]/40 p-5 sm:p-6 hover:scale-105 transition-all duration-300">
+          <div className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#2DD4BF]/15 to-[#2DD4BF]/5 backdrop-blur-sm border border-[#2DD4BF]/40 p-5 sm:p-6 hover:scale-105 transition-all duration-300 ${
+            isIntersecting ? 'animate-fade-in-scale animate-delay-100' : 'opacity-0'
+          }`}>
             <div className="absolute inset-0 bg-gradient-to-br from-[#2DD4BF]/0 to-[#2DD4BF]/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             <div className="relative">
               <div className="flex items-center justify-between mb-4">
@@ -93,7 +147,9 @@ const ModernParkingSystem = () => {
           </div>
 
           {/* Occupied Slots Card */}
-          <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0284C7]/15 to-[#0284C7]/5 backdrop-blur-sm border border-[#0284C7]/40 p-5 sm:p-6 hover:scale-105 transition-all duration-300">
+          <div className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0284C7]/15 to-[#0284C7]/5 backdrop-blur-sm border border-[#0284C7]/40 p-5 sm:p-6 hover:scale-105 transition-all duration-300 ${
+            isIntersecting ? 'animate-fade-in-scale animate-delay-200' : 'opacity-0'
+          }`}>
             <div className="absolute inset-0 bg-gradient-to-br from-[#0284C7]/0 to-[#0284C7]/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             <div className="relative">
               <div className="flex items-center justify-between mb-4">
@@ -112,7 +168,9 @@ const ModernParkingSystem = () => {
           </div>
 
           {/* Occupancy Rate Card */}
-          <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0284C7]/15 to-[#2DD4BF]/10 backdrop-blur-sm border border-[#0284C7]/40 p-5 sm:p-6 hover:scale-105 transition-all duration-300 sm:col-span-2 lg:col-span-1">
+          <div className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0284C7]/15 to-[#2DD4BF]/10 backdrop-blur-sm border border-[#0284C7]/40 p-5 sm:p-6 hover:scale-105 transition-all duration-300 sm:col-span-2 lg:col-span-1 ${
+            isIntersecting ? 'animate-fade-in-scale animate-delay-300' : 'opacity-0'
+          }`}>
             <div className="absolute inset-0 bg-gradient-to-br from-[#0284C7]/0 to-[#2DD4BF]/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             <div className="relative">
               <div className="flex items-center justify-between mb-4">
@@ -131,7 +189,9 @@ const ModernParkingSystem = () => {
         </div>
 
         {/* Progress Bar Section */}
-        <div className="relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 p-5 sm:p-6 lg:p-8">
+        <div className={`relative overflow-hidden rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 p-5 sm:p-6 lg:p-8 ${
+          isIntersecting ? 'animate-fade-in-up animate-delay-300' : 'opacity-0'
+        }`}>
           <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Parking Overview</h2>
           
           <div className="space-y-4 sm:space-y-6">

@@ -1,9 +1,21 @@
 import React from 'react';
 import { Instagram, MessageSquare } from 'lucide-react';
+import { useIntersectionObserver } from '../hooks/useIntersectionObserver';
 
 const ContactSection: React.FC = () => {
+  const { elementRef: sectionRef, isIntersecting } = useIntersectionObserver({
+    threshold: 0.2,
+    triggerOnce: true,
+  });
+
   return (
-    <section id="contact" className="relative py-16 lg:py-24">
+    <section 
+      id="contact" 
+      ref={sectionRef}
+      className={`relative py-16 lg:py-24 transition-all duration-700 ${
+        isIntersecting ? 'animate-fade-in-up' : 'opacity-0'
+      }`}
+    >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Background decoration */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#0284C7]/5 to-[#2DD4BF]/5 rounded-3xl"></div>
